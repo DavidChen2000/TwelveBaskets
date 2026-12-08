@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2e9">
+  <title>本機伺服器狀態｜十二籃</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { box-sizing: border-box; max-width: 38rem; margin: 3rem auto; padding: 0 1.25rem; line-height: 1.6; }
+    h1 { font-size: 1.5rem; }
+    #status { padding: 1rem; border: 1px solid currentColor; border-radius: .5rem; }
+    #status[data-state="alive"] { color: #176b36; }
+    #status[data-state="down"] { color: #a12622; }
+    button { padding: .5rem .85rem; font: inherit; cursor: pointer; }
+    small { opacity: .75; }
+  </style>
+</head>
+<body>
+  <h1>本機伺服器狀態</h1>
+  <p>此頁每兩秒直接檢查一次本機 4173 伺服器，不使用 Service Worker 快取。</p>
+  <p id="status" role="status" aria-live="polite">檢查中……</p>
+  <p><small id="checked-at"></small></p>
+  <button id="check-now" type="button">立即檢查</button>
+  <p><a href="/">返回十二籃閱讀器</a></p>
+  <script>
+    const status = document.querySelector('#status');
+    const checkedAt = document.querySelector('#checked-at');
+    const healthUrl = new URL('/__health', location.href);
+
+    async function checkServer() {
+      healthUrl.searchParams.set('t', Date.now());
+      try {
+        const response = await fetch(healthUrl, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const result = await response.json();
+        if (result.status !== 'ok') throw new Error('健康檢查回應格式不正確');
+        status.dataset.state = 'alive';
+        status.textContent = '正常：本機伺服器正在回應。';
+      } catch {
+        status.dataset.state = 'down';
+        status.textContent = '無回應：本機伺服器可能已停止，或無法連線至 127.0.0.1:4173。';
+      }
+      checkedAt.textContent = `最近檢查：${new Date().toLocaleTimeString()}`;
+    }
+
+    document.querySelector('#check-now').addEventListener('click', checkServer);
+    checkServer();
+    window.setInterval(checkServer, 2000);
+  </script>
+</body>
+</html>

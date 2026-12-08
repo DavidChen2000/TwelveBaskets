@@ -1,5 +1,5 @@
 import { findMatchingArticles, normalizeSearchText } from './search-utils.js';
-import { registerServiceWorkerUpdates } from './service-worker-updates.js';
+import { forceUpdateApp, registerServiceWorkerUpdates } from './service-worker-updates.js';
 import { createArticleSpeechController } from './article-speech.js';
 import { createBookmarkService } from './bookmark-service.js';
 import { createLibraryData } from './library-data.js';
@@ -28,6 +28,27 @@ let articleTextSearchCleanup;
 const { readStored, writeStored } = createStorage(localStorage);
 const bookmarkService = createBookmarkService({ readStored, writeStored });
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+
+const menuToggle = document.querySelector('#menu-toggle');
+const topnav = document.querySelector('#topnav');
+function setMenuOpen(open) {
+  menuToggle.setAttribute('aria-expanded', String(open));
+  menuToggle.setAttribute('aria-label', open ? '關閉導覽選單' : '開啟導覽選單');
+  topnav.dataset.open = String(open);
+}
+
+menuToggle.addEventListener('click', () => {
+  setMenuOpen(menuToggle.getAttribute('aria-expanded') !== 'true');
+});
+topnav.addEventListener('click', (event) => {
+  if (event.target.closest('a')) setMenuOpen(false);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+    setMenuOpen(false);
+    menuToggle.focus();
+  }
+});
 
 function updateChrome(route) {
   document.querySelectorAll('[data-nav]').forEach((link) => {
@@ -512,6 +533,50 @@ async function renderBookmarks() {
   });
 }
 
+function renderSettings() {
+  updateChrome('settings');
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  app.innerHTML = `<section class="view-shell settings-shell">
+    <a class="back-link" href="#/home">←　回到全書輯目</a>
+    <p class="eyebrow" style="margin-top:34px">PREFERENCES</p>
+    <h1 class="view-title">設定</h1>
+    <section class="settings-section" aria-labelledby="theme-setting-title">
+      <h2 id="theme-setting-title">閱讀主題</h2>
+      <p>選擇閱讀器的顯示方式。</p>
+      <div class="settings-options" role="group" aria-label="閱讀主題">
+        <button class="settings-option" type="button" data-theme-option="light" aria-pressed="${theme === 'light'}">亮色</button>
+        <button class="settings-option" type="button" data-theme-option="dark" aria-pressed="${theme === 'dark'}">暗色</button>
+      </div>
+    </section>
+    <section class="settings-section" aria-labelledby="update-setting-title">
+      <h2 id="update-setting-title">應用程式更新</h2>
+      <p>重新取得最新版本並重新載入閱讀器。</p>
+      <button class="bookmark-action bookmark-action-primary" id="force-update" type="button">強制更新</button>
+      <span class="settings-feedback" id="update-feedback" role="status" aria-live="polite"></span>
+    </section>
+  </section>`;
+
+  app.querySelectorAll('[data-theme-option]').forEach((button) => {
+    button.addEventListener('click', () => applyTheme(button.dataset.themeOption));
+  });
+  const updateButton = document.querySelector('#force-update');
+  const updateFeedback = document.querySelector('#update-feedback');
+  updateButton.addEventListener('click', async () => {
+    updateButton.disabled = true;
+    updateFeedback.textContent = '正在取得最新版本…';
+    try {
+      await forceUpdateApp();
+      updateFeedback.textContent = '更新成功，正在重新載入…';
+      window.alert('更新成功');
+      window.location.reload();
+    } catch (error) {
+      console.error('強制更新失敗：', error);
+      updateFeedback.textContent = '更新失敗，請檢查網路連線後再試。';
+      updateButton.disabled = false;
+    }
+  });
+}
+
 function renderNotReady(message) {
   updateChrome('home');
   app.innerHTML = `<section class="view-shell"><a class="back-link" href="#/home">←　回到全書輯目</a><p class="empty-state">${esc(message)}</p></section>`;
@@ -538,6 +603,7 @@ async function route() {
       await renderArticle(decodeURIComponent(id || ''), scrollArticleToTop, articleSearchQuery);
     }
     else if (routeName === 'bookmarks') await renderBookmarks();
+    else if (routeName === 'settings') renderSettings();
     else renderNotReady('此頁面尚未開放。');
     app.focus({ preventScroll: true });
   } catch (error) {
@@ -545,13 +611,20 @@ async function route() {
   }
 }
 
-document.querySelector('#theme-toggle').addEventListener('click', () => {
-  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+function applyTheme(theme) {
+  if (theme !== 'light' && theme !== 'dark') return;
   document.documentElement.dataset.theme = theme;
   writeStored('settings', { ...readStored('settings', {}), theme });
+  document.querySelectorAll('[data-theme-option]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.themeOption === theme));
+  });
+}
+
+document.querySelector('#theme-toggle').addEventListener('click', () => {
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 });
 const savedTheme = readStored('settings', {}).theme;
-if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
 window.addEventListener('hashchange', route);
 window.addEventListener('scroll', revealReaderFloat, { passive: true });
 route();

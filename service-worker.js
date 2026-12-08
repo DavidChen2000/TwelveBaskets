@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'twelve-baskets-';
-const CACHE_NAME = 'twelve-baskets-v33';
+const CACHE_NAME = 'twelve-baskets-v34';
 const APP_SHELL = ['./', './index.html', './manifest.json', './css/app.css', './js/app.js', './icons/icon-192.png', './icons/icon-512.png', './data/books.json', './data/volume01.json'];
 const APP_SHELL_PATHS = new Set(APP_SHELL.map((path) => new URL(path, self.registration.scope).pathname));
 
@@ -22,7 +22,9 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
-  const isAppShell = APP_SHELL_PATHS.has(new URL(event.request.url).pathname);
+  const requestUrl = new URL(event.request.url);
+  if (requestUrl.pathname === '/__health') return;
+  const isAppShell = APP_SHELL_PATHS.has(requestUrl.pathname);
   event.respondWith(caches.open(CACHE_NAME).then(async (cache) => {
     if (isAppShell) {
       try {

@@ -46,6 +46,7 @@ button { font: inherit; }
 .nav-count { font-size: 12px; color: var(--muted); }
 .icon-button { width: 40px; height: 40px; padding: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 50%; cursor: pointer; }
 .icon-button svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.menu-toggle { display: none; }
 #app { min-height: calc(100vh - 122px); outline: none; }
 .home-shell { max-width: 1160px; margin: auto; padding: 68px 28px 80px; }
 .home-intro { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: end; padding: 0 0 38px; border-bottom: 1px solid var(--line); }
@@ -81,6 +82,15 @@ h1, h2, h3, p { margin-top: 0; }
 .back-link { color: var(--muted); font-size: 18px; }
 .view-title { margin: 30px 0 10px; font: 500 38px 'Noto Serif TC', serif; }
 .view-subtitle { color: var(--muted); font-size: 17px; }
+.settings-shell { max-width: 760px; }
+.settings-section { display: grid; gap: 12px; padding: 26px 0; border-top: 1px solid var(--line); }
+.settings-section h2 { margin: 0; font: 600 21px 'Noto Serif TC', serif; }
+.settings-section p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.8; }
+.settings-options { display: flex; flex-wrap: wrap; gap: 10px; }
+.settings-option { min-width: 96px; min-height: 42px; padding: 0 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 3px; cursor: pointer; font: inherit; }
+.settings-option[aria-pressed='true'] { color: var(--paper); background: var(--green); border-color: var(--green); }
+.settings-option:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
+.settings-feedback { color: var(--muted); font-size: 14px; }
 .article-list { margin-top: 34px; border-top: 1px solid var(--line); }
 .article-row { min-height: 84px; display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); }
 .article-row:hover .article-title { color: var(--green); }
@@ -180,11 +190,16 @@ h1, h2, h3, p { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .reader-float { transition-duration: .01ms; } }
 
 @media (max-width: 760px) {
-  .topbar { position: sticky; top: 0; z-index: 15; height: 62px; gap: 22px; padding: 0 18px; background: var(--paper); }
-  .topnav { gap: 18px; }
-  .wordmark { font-size: 23px; }
-  .topnav a { font-size: 18px; }
-  .nav-count { font-size: 14px; }
+  .topbar { position: sticky; top: 0; z-index: 15; height: 62px; gap: 13px; padding: 0 18px; background: var(--paper); }
+  .topnav { position: absolute; top: 100%; right: 0; left: 0; z-index: 16; display: none; height: auto; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 18px 14px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 8px 18px rgb(32 39 32 / 10%); }
+  .topnav[data-open='true'] { display: flex; }
+  .topnav a { min-height: 48px; height: auto; padding: 0 8px; border-bottom: 0; }
+  .topnav a[aria-current='page'] { color: var(--coral); }
+  .theme-toggle { margin-left: auto; }
+  .menu-toggle { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .wordmark { font-size: 21px; }
+  .topnav a { font-size: 16px; }
+  .nav-count { font-size: 12px; }
   .home-shell { padding: 42px 20px 60px; }
   .home-intro { grid-template-columns: 1fr; gap: 24px; padding-bottom: 26px; }
   .home-intro h1 { font-size: 44px; }
@@ -210,10 +225,10 @@ h1, h2, h3, p { margin-top: 0; }
   .reader-actions button { min-width: 38px; padding-inline: 10px; }
 }
 @media (max-width: 400px) {
-  .topbar { gap: 15px; }
-  .wordmark { gap: 7px; font-size: 21px; }
-  .topnav { gap: 12px; }
-  .topnav a { font-size: 17px; }
+  .topbar { gap: 7px; }
+  .wordmark { gap: 6px; font-size: 17px; }
+  .topnav { gap: 5px; }
+  .topnav a { font-size: 14px; }
   .reader-tools { align-items: flex-start; }
   .reader-actions { gap: 5px; }
   .reader-actions button { min-width: 34px; height: 36px; padding-inline: 8px; }

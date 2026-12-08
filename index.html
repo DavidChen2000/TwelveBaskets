@@ -16,13 +16,17 @@
 <body>
   <header class="topbar">
     <a class="wordmark" href="#/home" aria-label="十二籃首頁"><img class="wordmark-mark" src="icons/icon-192.png" alt="" aria-hidden="true"><span>十二籃</span></a>
-    <nav class="topnav" aria-label="主要導覽">
+    <nav class="topnav" id="topnav" aria-label="主要導覽">
       <a href="#/home" data-nav="home">書架</a>
       <a href="#/search" data-nav="search">搜尋</a>
       <a href="#/bookmarks" data-nav="bookmarks">書籤<span id="bookmark-count" class="nav-count">0</span></a>
+      <a href="#/settings" data-nav="settings">設定</a>
     </nav>
     <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="切換閱讀主題" title="切換閱讀主題">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/></svg>
+    </button>
+    <button class="icon-button menu-toggle" id="menu-toggle" type="button" aria-label="開啟導覽選單" aria-expanded="false" aria-controls="topnav">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
   </header>
   <aside id="update-banner" class="update-banner" role="status" aria-live="polite" aria-atomic="true" hidden>

@@ -1,4 +1,12 @@
 // 集中處理 Service Worker 更新提示、使用者確認與頁面重新載入。
+export async function forceUpdateApp() {
+  const registration = await navigator.serviceWorker?.getRegistration();
+  if (registration) await registration.update();
+
+  const response = await fetch(new URL('./index.html', document.baseURI), { cache: 'reload' });
+  if (!response.ok) throw new Error(`更新頁面失敗（HTTP ${response.status}）`);
+}
+
 export function registerServiceWorkerUpdates() {
   if (!('serviceWorker' in navigator)) return;
 
@@ -36,6 +44,7 @@ export function registerServiceWorkerUpdates() {
     }
     if (reloading) return;
     reloading = true;
+    if (updateAccepted) window.alert('更新成功');
     window.location.reload();
   });
 
