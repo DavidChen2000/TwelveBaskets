@@ -4,6 +4,7 @@ import { createArticleSpeechController } from './article-speech.js';
 import { createBookmarkService } from './bookmark-service.js';
 import { createLibraryData } from './library-data.js';
 import { linkScripture } from './scripture-links.js';
+import { getArticleReadingStats } from './reading-stats.js';
 import { createScreenWakeLock } from './screen-wake-lock.js';
 import { createStorage } from './storage.js';
 
@@ -139,7 +140,10 @@ async function renderVolume(id) {
     return;
   }
   updateChrome('home');
-  app.innerHTML = `<section class="view-shell"><a class="back-link" href="#/home">←　回到全書輯目</a><p class="eyebrow" style="margin-top:34px">VOLUME ${volume.id}</p><h1 class="view-title">${esc(volume.title)}</h1><p class="view-subtitle">${volume.articles.length} 篇文章</p><div class="article-list">${volume.articles.map((article) => `<a class="article-row" href="#/article/${encodeURIComponent(article.id)}"><span class="article-index">${String(article.number).padStart(2, '0')}</span><span class="article-title">${esc(article.title)}</span><span class="article-arrow" aria-hidden="true">↗</span></a>`).join('')}</div></section>`;
+  app.innerHTML = `<section class="view-shell"><a class="back-link" href="#/home">←　回到全書輯目</a><p class="eyebrow" style="margin-top:34px">VOLUME ${volume.id}</p><h1 class="view-title">${esc(volume.title)}</h1><p class="view-subtitle">${volume.articles.length} 篇文章</p><div class="article-list">${volume.articles.map((article) => {
+    const { characterCount, minutes } = getArticleReadingStats(article);
+    return `<a class="article-row" href="#/article/${encodeURIComponent(article.id)}"><span class="article-index">${String(article.number).padStart(2, '0')}</span><span class="article-info"><span class="article-title">${esc(article.title)}</span><span class="article-reading-meta">${characterCount.toLocaleString('zh-Hant')} 字 · 朗讀約 ${minutes} 分鐘</span></span><span class="article-arrow" aria-hidden="true">↗</span></a>`;
+  }).join('')}</div></section>`;
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
